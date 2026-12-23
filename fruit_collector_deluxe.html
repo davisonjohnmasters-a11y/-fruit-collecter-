@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fruit Collector</title>
+<style>
+:root{--bg:#101525;--panel:#1b2440;--panel2:#222e50;--text:#f7f8ff;--muted:#aeb9d8;--accent:#8ef0bd;--line:#354366}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 15% 0%,#26345d 0,transparent 35%),linear-gradient(145deg,#101525,#151d34);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+header{padding:24px 18px 14px;text-align:center}h1{font-size:clamp(2rem,5vw,3.2rem);margin:0;font-weight:950;letter-spacing:-1.5px;text-shadow:0 4px 25px #0008}.sub{color:var(--muted);margin:5px 0 0}
+.wrap{max-width:1100px;margin:auto;padding:0 16px 40px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}.stat,.panel{background:#1b2440eF;border:1px solid var(--line);border-radius:18px;box-shadow:0 10px 30px #0002}.stat{padding:12px;text-align:center}.stat b{display:block;font-size:1.35rem}.stat span{font-size:.78rem;color:var(--muted)}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.tab{border:1px solid var(--line);background:#202b49;color:var(--muted);padding:10px 16px;border-radius:12px;font-weight:800;cursor:pointer}.tab.active{background:var(--accent);color:#10251d;border-color:transparent}
+.panel{padding:18px;margin-bottom:14px}.panel h2{margin:0 0 8px;font-size:1.25rem}.muted{color:var(--muted)}.crate-area{text-align:center;padding:12px 4px 18px}.crate{font-size:5rem;filter:drop-shadow(0 12px 12px #0006);animation:bob 2s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-7px) rotate(2deg)}}
+button{font:inherit}button:disabled{opacity:.55;cursor:not-allowed}.crateChoice.selected{background:#8ef0bd;color:#10251d;border-color:transparent}.primary{background:linear-gradient(135deg,#8ef0bd,#55d9bb);color:#10251d;border:0;padding:12px 22px;border-radius:13px;font-weight:900;cursor:pointer;box-shadow:0 5px 0 #319b7e}.primary:active{transform:translateY(3px);box-shadow:0 2px 0 #319b7e}.secondary{background:#2b395e;color:white;border:1px solid #53648c;padding:8px 12px;border-radius:10px;font-weight:750;cursor:pointer}.danger{background:#572d45;color:#ffdce7;border-color:#85445f}.result{min-height:112px;display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;margin-top:12px}.result .bigfruit{font-size:4rem}.result strong{font-size:1.3rem}.tag{display:inline-block;padding:4px 9px;border-radius:20px;background:#34415f;color:#dce6ff;font-size:.75rem;font-weight:800}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:10px}.fruit-card{background:linear-gradient(150deg,#263454,#1b2542);border:1px solid #3c4c70;border-radius:15px;padding:12px;min-height:148px;position:relative;overflow:hidden}.fruit-card .emoji{font-size:2.5rem}.fruit-card h3{font-size:.98rem;margin:3px 0}.fruit-card p{font-size:.78rem;color:var(--muted);margin:3px 0 8px}.fruit-card .actions{display:flex;gap:6px;flex-wrap:wrap}.fruit-card button{font-size:.75rem;padding:6px 8px}.locked{opacity:.65;filter:saturate(.35)}.locked .emoji{filter:grayscale(1)}.rarity{font-size:.72rem;color:#c8d2ee}
+.gold{border-color:#d9a83b;background:linear-gradient(145deg,#59451d,#28243a)}.gem{border-color:#5de5e4;background:linear-gradient(145deg,#155b66,#28243a)}.holo{border-color:#d48cff;background:linear-gradient(145deg,#49316c,#263454)}
+.equipped{outline:2px solid var(--accent);box-shadow:0 0 18px #8ef0bd44}.hidden{display:none!important}.bar{height:9px;background:#0d1427;border-radius:20px;overflow:hidden;margin:8px 0}.bar>i{display:block;height:100%;background:linear-gradient(90deg,#65dcae,#b7f58b);width:0}
+.filterrow{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.filterrow button{font-size:.8rem}.notice{padding:10px 12px;background:#152e35;border:1px solid #347467;border-radius:12px;color:#c8ffed;font-size:.88rem;margin:10px 0}.ability{font-size:.8rem;color:#d6e0ff;line-height:1.4}.devbox{border:1px dashed #a56a96;background:#38243c;border-radius:14px;padding:14px;margin-top:12px}.devbox input,.devbox select{background:#151c31;border:1px solid #53648c;color:white;border-radius:8px;padding:8px;max-width:100%}.devrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#effff7;color:#12382a;padding:11px 17px;border-radius:12px;font-weight:800;box-shadow:0 10px 30px #0008;z-index:5;opacity:0;pointer-events:none;transition:.25s}.toast.show{opacity:1}.burst{animation:burst .65s ease-out}@keyframes burst{0%{transform:scale(.4) rotate(-20deg);opacity:.2}65%{transform:scale(1.25) rotate(8deg)}100%{transform:scale(1);opacity:1}}
+footer{text-align:center;color:#8592b6;font-size:.75rem;margin:18px 0}
+@media(max-width:520px){.stats{gap:6px}.stat{padding:9px 4px}.stat b{font-size:1.1rem}.panel{padding:13px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<header><h1>🍓 FRUIT COLLECTOR 🍍</h1><p class="sub">Open crates. Discover fruits. Build your collection.</p></header>
+<div class="wrap">
+ <div class="stats">
+  <div class="stat"><b id="totalFound">0 / 77</b><span>COLLECTIBLES DISCOVERED</span></div>
+  <div class="stat"><b id="copies">0</b><span>TOTAL FRUITS OWNED</span></div>
+  <div class="stat"><b id="crates">0</b><span>CRATES OPENED</span></div>
+ </div>
+ <nav>
+  <button class="tab active" data-tab="crateTab">📦 Open Crates</button>
+  <button class="tab" data-tab="inventoryTab">🎒 Inventory & Equip</button>
+  <button class="tab" data-tab="indexTab">📖 Fruit Index</button>
+  <button class="tab" data-tab="extrasTab">🏆 Achievements & Rewards</button>
+  <button class="tab" data-tab="devTab">🛠️ Developer</button>
+ </nav>
+ <section id="crateTab" class="tabpage">
+  <div class="panel crate-area">
+   <h2>Free Fruit Crate</h2><div class="crate">📦</div>
+   <p class="muted">Every crate is free. What will you discover?</p>
+   <div class="filterrow" style="justify-content:center">
+    <button class="secondary crateChoice selected" data-crate="basic">📦 Basic</button>
+    <button class="secondary crateChoice" data-crate="gold">🪙 Gold</button>
+    <button class="secondary crateChoice" data-crate="gem">💎 Gem</button>
+    <button class="secondary crateChoice" data-crate="rainbow">🌈 Rainbow</button>
+    <button class="secondary crateChoice" data-crate="legendary">👑 Legendary</button>
+   </div>
+   <p class="muted" id="crateDescription">Basic crate: balanced odds and always free. Special crates are earned through daily rewards and achievements.</p><p class="muted">Bonus crate credits: <b id="bonusCount">0</b></p>
+   <button class="primary" id="openCrate">OPEN BASIC CRATE</button>
+   <div class="result" id="result"><span class="muted">Your next discovery will appear here!</span></div>
+  </div>
+  <div class="panel">
+   <h2>⚡ Equipped ability</h2><div id="activeAbility" class="muted">No fruit equipped yet. Find a fruit and equip it in your inventory.</div>
+  </div>
+ </section>
+ <section id="inventoryTab" class="tabpage hidden">
+  <div class="panel"><h2>🎒 Your Inventory</h2><p class="muted">Duplicates count toward levels (maximum Level 3). Equip one collectible at a time to use its ability.</p>
+   <div class="filterrow"><button class="secondary" data-filter="all">All</button><button class="secondary" data-filter="Regular">Regular</button><button class="secondary" data-filter="Gold">Gold</button><button class="secondary" data-filter="Gem">Gem</button><button class="secondary" data-filter="Holofoil">Holofoil</button></div>
+   <div id="inventory" class="grid"></div>
+  </div>
+ </section>
+ <section id="indexTab" class="tabpage hidden">
+  <div class="panel"><h2>📖 Fruit Discovery Index</h2><p class="muted">The index shows discovery status and rarity. Discover all 77 collectibles!</p><div class="filterrow"><button class="secondary" data-index-filter="all">All</button><button class="secondary" data-index-filter="Regular">Regular</button><button class="secondary" data-index-filter="Gold">Gold</button><button class="secondary" data-index-filter="Gem">Gem</button><button class="secondary" data-index-filter="Holofoil">Holofoil</button></div><div id="index" class="grid"></div></div>
+ </section>
+ <section id="devTab" class="tabpage hidden">
+  <div class="panel"><h2>🛠️ Developer Mode</h2><p class="muted">Developer controls let you adjust fruit odds and test the game.</p>
+   <div id="devLogin"><p>Enter developer passcode to unlock controls.</p><div class="devrow"><input id="devPass" type="password" placeholder="Passcode"><button class="secondary" id="unlock">Unlock</button></div></div>
+   <div id="devControls" class="hidden">
+    <div class="notice">Developer Mode unlocked.</div>
+    <div class="devrow"><label>Fruit: <select id="devFruit"></select></label><label>Variant: <select id="devVariant"><option>Regular</option><option>Gold</option><option>Gem</option><option>Holofoil</option></select></label></div>
+    <div class="devrow"><label>1 in <input id="devOdds" type="number" min="1" step="1" value="20" style="width:110px"></label><button class="secondary" id="setOdds">Set rarity</button></div>
+    <div class="devrow"><button class="secondary" id="giveAll">Unlock one of every collectible</button><button class="secondary" id="giveCrates">Add 100 crates opened</button></div>
+    <div class="devrow"><button class="secondary danger" id="reset">Reset all saved progress</button><button class="secondary" id="lock">Lock developer mode</button></div>
+    <p class="muted">Changes save automatically in this browser. Rarity is the base chance shown in the index; equipped abilities can boost matching drops.</p>
+   </div>
+  </div>
+ </section>
+ <footer>Your collection saves automatically in this browser on this device.</footer>
+</div>
+<div id="toast" class="toast"></div>
+<script>
+const fruits=[
+ ["Apple","🍎",20],["Banana","🍌",15],["Orange","🍊",18],["Strawberry","🍓",25],["Grape","🍇",22],
+ ["Watermelon","🍉",28],["Pineapple","🍍",30],["Cherry","🍒",24],["Peach","🍑",20],["Pear","🍐",18],
+ ["Lemon","🍋",16],["Mango","🥭",26],["Blueberry","🫐",25],["Coconut","🥥",30],["Kiwi","🥝",22],
+ ["Avocado","🥑",28],["Dragon Fruit","🐉",30],["Pomegranate","❤️",27],["Plum","🫐",24],["Great Milo","🌟",1000000000000000000]
+];
+const variants=["Regular","Gold","Gem","Holofoil"];
+const variantOdds={Regular:1,Gold:5,Gem:15,Holofoil:30};
+const variantBonus={Regular:"",Gold:"Gold luck: +10% odds for all Gold fruits.",Gem:"Gem luck: +10% odds for all Gem fruits.",Holofoil:"Holofoil luck: +10% odds for all Holofoil fruits."};
+const regularAbilities=[
+"Apple Power: +5% odds for Apple variants per level.",
+"Banana Boost: +5% odds for all fruit drops per level.",
+"Orange Glow: +5% odds for Orange variants per level.",
+"Berry Burst: +5% odds for Strawberry and Blueberry variants per level.",
+"Grape Luck: +5% odds for Grape variants per level.",
+"Melon Momentum: +5% odds for Watermelon variants per level.",
+"Tropical Twist: +5% odds for Pineapple and Mango variants per level.",
+"Cherry Charm: +5% odds for Cherry variants per level.",
+"Peachy Fortune: +5% odds for Peach and Pear variants per level.",
+"Citrus Surge: +5% odds for Lemon variants per level.",
+"Mango Magic: +5% odds for Mango variants per level.",
+"Blue Boost: +5% odds for Blueberry variants per level.",
+"Coco Craze: +5% odds for Coconut variants per level.",
+"Kiwi Kick: +5% odds for Kiwi variants per level.",
+"Green Machine: +5% odds for Avocado variants per level.",
+"Dragon's Fortune: +5% odds for Dragon Fruit variants per level.",
+"Ruby Rush: +5% odds for Pomegranate variants per level.",
+"Plum Power: +5% odds for Plum variants per level.",
+"Collector's Spark: +5% odds for all special variants per level.",
+"Great Milo's Miracle: +1% odds for every special variant per level."
+];
+const key=(i,v)=>i+"_"+v;
+let state={owned:{},rarities:{},equipped:null,opened:0,dev:false,evolved:{},dailyLast:"",dailyStreak:0,claimedAchievements:[],crateCounts:{}}; 
+const secrets=[["Moonberry","🌙",250000],["Solar Peach","☀️",500000],["Galaxy Grape","🌌",1000000],["Phantom Pear","👻",2500000],["Crownfruit","👑",10000000]];
+let selectedCrate="basic";
+const achievementList=[
+ ["first","First Pick","Open your first crate.",s=>s.opened>=1,"🎁"],
+ ["ten","Getting Started","Open 10 crates.",s=>s.opened>=10,"📦"],
+ ["hundred","Crate Crusher","Open 100 crates.",s=>s.opened>=100,"💥"],
+ ["five","Fruit Fan","Discover 5 different collectibles.",s=>discovered()>=5,"🍓"],
+ ["twentyfive","Fruit Expert","Discover 25 different collectibles.",s=>discovered()>=25,"🧠"],
+ ["gold","Golden Touch","Discover a Gold fruit.",s=>Object.keys(s.owned).some(k=>k.endsWith("_Gold")&&s.owned[k]>0),"🪙"],
+ ["gem","Gem Finder","Discover a Gem fruit.",s=>Object.keys(s.owned).some(k=>k.endsWith("_Gem")&&s.owned[k]>0),"💎"],
+ ["holo","Rainbow Collector","Discover a Holofoil fruit.",s=>Object.keys(s.owned).some(k=>k.endsWith("_Holofoil")&&s.owned[k]>0),"🌈"],
+ ["evolve","Evolution!","Evolve your first fruit.",s=>Object.keys(s.evolved).some(k=>s.evolved[k]),"✨"],
+ ["milo","The Impossible Find","Discover Great Milo.",s=>owned(19,"Regular")>0,"🌟"],
+ ["secret","Secret Seeker","Discover a secret fruit.",s=>secrets.some((f,j)=>owned(20+j,"Regular")>0),"🕵️"]
+];
+function load(){try{const s=JSON.parse(localStorage.getItem("fruitCollectorSaveV3"));if(s)state={...state,...s};state.evolved=state.evolved||{};state.claimedAchievements=state.claimedAchievements||[];state.crateCounts=state.crateCounts||{}}catch(e){}}
+function save(){localStorage.setItem("fruitCollectorSaveV3",JSON.stringify(state));renderStats();renderAbility()}
+function rarity(i,v){let base=rarityBase(i,v);return Math.max(1,Math.round(base*(variantOdds[v]||1)))}
+function label(i,v){return v==="Regular"?fruitName(i):v+" "+fruitName(i)}
+function emoji(i,v){if(i===19)return "🌟";if(i>=20)return secrets[i-20][1];return fruits[i][1]}
+function fruitName(i){return i>=20?secrets[i-20][0]:fruits[i][0]}
+function rarityBase(i,v){return state.rarities[key(i,v)]||(i>=20?secrets[i-20][2]:fruits[i][2])}
+function owned(i,v){return state.owned[key(i,v)]||0}
+function level(i,v){return Math.min(3,owned(i,v))}
+function totalOwned(){return Object.values(state.owned).reduce((a,b)=>a+b,0)}
+function discovered(){return Object.values(state.owned).filter(x=>x>0).length}
+function ability(i,v){
+ if(v!=="Regular")return variantBonus[v];
+ return regularAbilities[i];
+}
+function active(){if(!state.equipped)return null;let [i,v]=state.equipped.split("_");return {i:+i,v,n:owned(+i,v),lvl:level(+i,v)}}
+function renderStats(){let bc=document.getElementById("bonusCount");if(bc)bc.textContent=state.bonusCrates||0;document.getElementById("totalFound").textContent=discovered()+" / 82";document.getElementById("copies").textContent=totalOwned();document.getElementById("crates").textContent=state.opened}
+function renderAbility(){let a=active(),el=document.getElementById("activeAbility");if(!a||!a.n){el.innerHTML='<span class="muted">No fruit equipped yet. Find a fruit and equip it in your inventory.</span>';return}el.innerHTML=`<b>${emoji(a.i,a.v)} ${label(a.i,a.v)} — Level ${a.lvl}</b><p class="ability">${ability(a.i,a.v)}</p><span class="tag">Equipped · ${a.n} copies owned</span>`}
+function toast(t){let el=document.getElementById("toast");el.textContent=t;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),1900)}
+function chanceBoost(i,v){
+ let a=active();if(!a)return 1;let boost=1;
+ if(a.v==="Regular"){
+  const l=a.lvl;
+  if(a.i===0 && v!=="Regular"&&i===0)boost+=.05*l;
+  else if(a.i===1)boost+=.05*l;
+  else if(a.i===2&&i===2&&v!=="Regular")boost+=.05*l;
+  else if(a.i===3&&(i===3||i===12)&&v!=="Regular")boost+=.05*l;
+  else if(a.i===4&&i===4&&v!=="Regular")boost+=.05*l;
+  else if(a.i===5&&i===5&&v!=="Regular")boost+=.05*l;
+  else if(a.i===6&&(i===6||i===11)&&v!=="Regular")boost+=.05*l;
+  else if(a.i===7&&i===7&&v!=="Regular")boost+=.05*l;
+  else if(a.i===8&&(i===8||i===9)&&v!=="Regular")boost+=.05*l;
+  else if(a.i===9&&i===10&&v!=="Regular")boost+=.05*l;
+  else if(a.i===10&&i===11&&v!=="Regular")boost+=.05*l;
+  else if(a.i===11&&i===12&&v!=="Regular")boost+=.05*l;
+  else if(a.i===12&&i===13&&v!=="Regular")boost+=.05*l;
+  else if(a.i===13&&i===14&&v!=="Regular")boost+=.05*l;
+  else if(a.i===14&&i===15&&v!=="Regular")boost+=.05*l;
+  else if(a.i===15&&i===16&&v!=="Regular")boost+=.05*l;
+  else if(a.i===16&&i===17&&v!=="Regular")boost+=.05*l;
+  else if(a.i===17&&i===18&&v!=="Regular")boost+=.05*l;
+  else if(a.i===18&&v!=="Regular")boost+=.05*l;
+  else if(a.i===19&&v!=="Regular")boost+=.01*l;
+ }else if(a.v===v){boost+=.10*a.lvl}
+ return boost;
+}
+function roll(crate="basic"){
+ const pool=[];let sum=0;
+ for(let i=0;i<fruits.length;i++)for(let v of variants){
+  if(i===19&&v!=="Regular")continue;
+  let allowed=true,theme=1;
+  if(crate==="gold"){allowed=v==="Gold"||v==="Regular";theme=v==="Gold"?8:0.25}
+  if(crate==="gem"){allowed=v==="Gem"||v==="Regular";theme=v==="Gem"?8:0.25}
+  if(crate==="rainbow"){allowed=v!=="Regular";theme=1.6}
+  if(crate==="legendary"){allowed=v!=="Regular"||i===19;theme=v==="Holofoil"?3:v==="Gem"?2.5:v==="Gold"?2:0.08;if(i===19)theme=8}
+  if(!allowed)continue;
+  const w=(1/rarity(i,v))*chanceBoost(i,v)*theme;
+  sum+=w;pool.push({i,v,c:sum});
+ }
+ secrets.forEach((f,j)=>{const i=20+j,v="Regular";let theme=crate==="legendary"?3:crate==="rainbow"?1.8:1;const w=theme/(state.rarities[key(i,v)]||f[2]);sum+=w;pool.push({i,v,c:sum});});
+ let r=Math.random()*sum;return pool.find(x=>r<=x.c)||pool[pool.length-1];
+}
+function reveal(x){
+ const {i,v}=x,k=key(i,v),was=owned(i,v);state.owned[k]=was+1;state.opened++;state.crateCounts[selectedCrate]=(state.crateCounts[selectedCrate]||0)+1;
+ save();
+ const result=document.getElementById("result");
+ let fx=v==="Gold"?"🪙 ✨":v==="Gem"?"💎 💎":v==="Holofoil"?"🌈 ✨":i===19?"🌟 ⭐":"✨";
+ result.innerHTML=`<div class="bigfruit burst">${emoji(i,v)}</div><div><span class="tag">${was===0?"NEW DISCOVERY!":"DUPLICATE!"}</span><br><strong>${label(i,v)}</strong><p class="muted">${fx} ${was===0?"Added to your collection!":"You now own "+(was+1)+" copies."}</p><span class="rarity">Base rarity: 1 in ${rarity(i,v).toLocaleString("en-US")}</span></div>`;
+ if(i===19){result.style.background="radial-gradient(circle,#7954a8,#1b2440)";toast("🌟 INCREDIBLE! GREAT MILO! 🌟")}else{result.style.background=v==="Gold"?"linear-gradient(90deg,#514019,#1b2440)":v==="Gem"?"linear-gradient(90deg,#145c67,#1b2440)":v==="Holofoil"?"linear-gradient(90deg,#54306d,#1b2440)":"";toast(was===0?"New fruit discovered!":"Duplicate collected!")}
+ result.style.borderRadius="16px";
+}
+document.getElementById("openCrate").onclick=()=>{if(selectedCrate!=="basic"&&(state.bonusCrates||0)<=0){toast("Earn bonus crate credits from daily rewards and achievements first!");return;}if(selectedCrate!=="basic")state.bonusCrates--;reveal(roll(selectedCrate));save();};
+document.querySelectorAll(".crateChoice").forEach(b=>b.onclick=()=>{selectedCrate=b.dataset.crate;document.querySelectorAll(".crateChoice").forEach(x=>x.classList.remove("selected"));b.classList.add("selected");const names={basic:"Basic crate: balanced odds and always free.",gold:"Gold crate: much better chance of Gold fruits.",gem:"Gem crate: much better chance of Gem fruits.",rainbow:"Rainbow crate: focuses on special variants.",legendary:"Legendary crate: boosts top-tier variants, Great Milo, and secret finds."};document.getElementById("crateDescription").textContent=names[selectedCrate]+" Special crates use bonus crate credits.";document.getElementById("openCrate").textContent="OPEN "+selectedCrate.toUpperCase()+" CRATE";});
+function renderInventory(filter="all"){
+ let el=document.getElementById("inventory");el.innerHTML="";
+ [...fruits,...secrets].forEach((f,i)=>variants.forEach(v=>{
+  if((i===19||i>=20)&&v!=="Regular")return;if(filter!=="all"&&filter!==v)return;
+  let n=owned(i,v);if(!n)return;let k=key(i,v),lvl=level(i,v),eq=state.equipped===k;
+  let d=document.createElement("div");d.className="fruit-card "+(v==="Gold"?"gold":v==="Gem"?"gem":v==="Holofoil"?"holo":"")+(eq?" equipped":"");
+  const evolved=!!state.evolved[k];d.innerHTML=`<div class="emoji">${evolved?"🌟":emoji(i,v)}</div><h3>${label(i,v)}${evolved?" · Evolved":""}</h3><p>${n} ${n===1?"copy":"copies"} · Level ${lvl}</p><div class="bar"><i style="width:${Math.min(100,n/3*100)}%"></i></div><p class="ability">${ability(i,v)}</p><div class="actions"><button class="secondary ${eq?"danger":""}" data-equip="${k}">${eq?"Unequip":"Equip"}</button>${lvl===3&&!evolved?`<button class="secondary" data-evolve="${k}">✨ Evolve</button>`:""}</div>`;
+  el.appendChild(d);
+ }));
+ if(!el.children.length)el.innerHTML='<p class="muted">No fruits here yet. Open a crate to start collecting!</p>';
+ el.querySelectorAll("[data-equip]").forEach(b=>b.onclick=()=>{let k=b.dataset.equip;state.equipped=state.equipped===k?null:k;save();renderInventory(filter);toast(state.equipped?"Fruit equipped!":"Fruit unequipped.")});
+ el.querySelectorAll("[data-evolve]").forEach(b=>b.onclick=()=>{let k=b.dataset.evolve;if(owned(...k.split("_").map((x,j)=>j===0?+x:x))<3)return;state.evolved[k]=true;save();renderInventory(filter);renderExtras();toast("✨ Evolution unlocked!")});
+}
+function renderIndex(filter="all"){
+ let el=document.getElementById("index");el.innerHTML="";
+ [...fruits,...secrets].forEach((f,i)=>variants.forEach(v=>{
+  if((i===19||i>=20)&&v!=="Regular")return;if(filter!=="all"&&filter!==v)return;
+  let n=owned(i,v);if(i>=20&&!n)return;let d=document.createElement("div");d.className="fruit-card "+(n?"":"locked")+(v==="Gold"?" gold":v==="Gem"?" gem":v==="Holofoil"?" holo":"");
+  d.innerHTML=`<div class="emoji">${n?emoji(i,v):"❔"}</div><h3>${n?label(i,v):"Undiscovered"}</h3><p>${n?"Discovered":"Not discovered yet"}</p><span class="rarity">Rarity: 1 in ${rarity(i,v).toLocaleString("en-US")}</span>`;
+  el.appendChild(d);
+ }));
+}
+
+function renderExtras(){
+ const ach=document.getElementById("achievements");if(!ach)return;ach.innerHTML="";
+ achievementList.forEach(a=>{let done=a[3](state),claimed=state.claimedAchievements.includes(a[0]);let d=document.createElement("div");d.className="fruit-card "+(done?"gold":"");d.innerHTML=`<div class="emoji">${a[4]}</div><h3>${a[1]}</h3><p>${a[2]}</p><span class="tag">${claimed?"Reward claimed":done?"Completed":"In progress"}</span>${done&&!claimed?`<p><button class="secondary" data-claim="${a[0]}">Claim +1 bonus crate</button></p>`:""}`;ach.appendChild(d)});
+ ach.querySelectorAll("[data-claim]").forEach(b=>b.onclick=()=>{state.claimedAchievements.push(b.dataset.claim);state.opened+=0;state.bonusCrates=(state.bonusCrates||0)+1;save();renderExtras();toast("Achievement reward claimed! +1 bonus crate credit.")});
+ const today=new Date();const dateKey=[today.getFullYear(),String(today.getMonth()+1).padStart(2,"0"),String(today.getDate()).padStart(2,"0")].join("-");
+ const daily=document.getElementById("dailyReward");let already=state.dailyLast===dateKey;let day=Math.max(1,Math.min(7,state.dailyStreak||0)+1);
+ daily.innerHTML=`<div class="notice">Current streak: <b>${state.dailyStreak||0} day(s)</b> · Next reward: Day ${already?Math.min(7,(state.dailyStreak||1)+1):day}</div><div class="grid">${Array.from({length:7},(_,i)=>`<div class="fruit-card"><div class="emoji">${["📦","🍀","🪙","💎","🌈","👑","🎉"][i]}</div><h3>Day ${i+1}</h3><p>${["1 bonus crate","2 bonus crates","3 bonus crates","4 bonus crates","5 bonus crates","7 bonus crates","10 bonus crates"][i]}</p></div>`).join("")}</div><p><button class="primary" id="claimDaily" ${already?"disabled":""}>${already?"DAILY REWARD CLAIMED":"CLAIM TODAY'S REWARD"}</button></p>`;
+ document.getElementById("claimDaily").onclick=()=>{if(state.dailyLast===dateKey)return;let yesterday=new Date(today);yesterday.setDate(yesterday.getDate()-1);let yKey=[yesterday.getFullYear(),String(yesterday.getMonth()+1).padStart(2,"0"),String(yesterday.getDate()).padStart(2,"0")].join("-");state.dailyStreak=state.dailyLast===yKey?Math.min(7,(state.dailyStreak||0)+1):1;state.dailyLast=dateKey;state.bonusCrates=(state.bonusCrates||0)+[1,2,3,4,5,7,10][state.dailyStreak-1];save();renderExtras();toast("Daily reward claimed! Bonus crate credits added.")};
+ const sec=document.getElementById("secrets");sec.innerHTML=secrets.map((f,j)=>{let n=owned(20+j,"Regular");return `<div class="fruit-card ${n?"gold":"locked"}"><div class="emoji">${n?f[1]:"❔"}</div><h3>${n?f[0]:"Unknown Secret"}</h3><p>${n?"Discovered!":"Hidden collectible"}</p>${n?`<span class="tag">1 in ${rarity(20+j,"Regular").toLocaleString("en-US")}</span>`:""}</div>`}).join("");
+}
+
+function refresh(){renderStats();renderAbility();let activeFilter=document.querySelector("[data-filter].selected")?.dataset.filter||"all";renderInventory(activeFilter);let ix=document.querySelector("[data-index-filter].selected")?.dataset.indexFilter||"all";renderIndex(ix);renderExtras()}
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));document.querySelectorAll(".tabpage").forEach(x=>x.classList.add("hidden"));b.classList.add("active");document.getElementById(b.dataset.tab).classList.remove("hidden");refresh()});
+document.querySelectorAll("[data-filter]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-filter]").forEach(x=>x.classList.remove("selected"));b.classList.add("selected");renderInventory(b.dataset.filter)});
+document.querySelectorAll("[data-index-filter]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-index-filter]").forEach(x=>x.classList.remove("selected"));b.classList.add("selected");renderIndex(b.dataset.indexFilter)});
+document.getElementById("unlock").onclick=()=>{if(document.getElementById("devPass").value==="FRUIT-DEV"){state.dev=true;document.getElementById("devLogin").classList.add("hidden");document.getElementById("devControls").classList.remove("hidden");toast("Developer mode unlocked!")}else toast("Incorrect passcode.")};
+document.getElementById("lock").onclick=()=>{state.dev=false;document.getElementById("devControls").classList.add("hidden");document.getElementById("devLogin").classList.remove("hidden")};
+[...fruits,...secrets].forEach((f,i)=>{let o=document.createElement("option");o.value=i;o.textContent=f[0];document.getElementById("devFruit").appendChild(o)});
+document.getElementById("setOdds").onclick=()=>{let i=+document.getElementById("devFruit").value,v=document.getElementById("devVariant").value,n=Math.max(1,Math.floor(+document.getElementById("devOdds").value||1));state.rarities[key(i,v)]=n;save();renderIndex();toast("Rarity updated!")};
+document.getElementById("giveAll").onclick=()=>{[...fruits,...secrets].forEach((f,i)=>variants.forEach(v=>{if((i===19||i>=20)&&v!=="Regular")return;state.owned[key(i,v)]=Math.max(1,owned(i,v))}));save();refresh();toast("All collectibles unlocked!")};
+document.getElementById("giveCrates").onclick=()=>{state.opened+=100;save();toast("Added 100 to crates opened.")};
+document.getElementById("reset").onclick=()=>{if(confirm("Reset your entire Fruit Collector save? This cannot be undone.")){state={owned:{},rarities:{},equipped:null,opened:0,dev:true};save();refresh();toast("Progress reset.")}};
+load();renderStats();renderAbility();renderInventory();renderIndex();
+</script>
+</body></html>
